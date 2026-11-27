@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teste do editor DOCX</title>
+  </head>
+  <body>
+    <!-- Simula o card "Contrato e anexos" do SistemaVenda -->
+    <input type="file" id="arquivoMinuta" accept=".docx" />
+    <button type="button" id="baixarMinuta">Baixar DOCX</button>
+    <!-- Simula a tabela de tags: arrastar para a minuta ou clicar para inserir no cursor -->
+    <span id="tagTeste" draggable="true" style="border: 1px solid #999; padding: 2px 6px; cursor: grab">{{NOMELOTEAMENTO}}</span>
+    <div id="editorMinuta" style="height: 85vh"></div>
+
+    <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Simula o JavaScript do Create.cshtml -->
+    <script type="module">
+      let editor = null
+
+      document.getElementById('arquivoMinuta').addEventListener('change', async (e) => {
+        const arquivo = e.target.files[0]
+        if (!arquivo) return
+
+        if (editor) editor.fechar()
+        const bytes = new Uint8Array(await arquivo.arrayBuffer())
+        editor = EditorDocx.abrir(document.getElementById('editorMinuta'), bytes)
+        window.editorAtual = editor // para os testes automáticos
+      })
+
+      const tag = document.getElementById('tagTeste')
+      tag.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData(EditorDocx.TIPO_TAG, tag.textContent)
+        e.dataTransfer.effectAllowed = 'copy'
+      })
+      tag.addEventListener('click', () => editor && editor.inserirTexto(tag.textContent))
+
+      // No SistemaVenda, em vez de baixar, o arquivo vai para o controller
+      document.getElementById('baixarMinuta').addEventListener('click', async () => {
+        if (!editor) return
+        const arquivo = await editor.obterArquivo()
+
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(arquivo)
+        link.download = 'minuta-editada.docx'
+        link.click()
+        URL.revokeObjectURL(link.href)
+      })
+    </script>
+  </body>
+</html>

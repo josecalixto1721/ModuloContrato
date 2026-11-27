@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Mesmo framework do Contrato.SistemaVenda, que vai usar esta biblioteca. -->
+    <TargetFramework>net461</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>ModuloContrato.Docx</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Mesmas versões do Contrato.SistemaVenda. -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="2.20.0" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.11.46" />
+    <!-- Permite compilar o .NET Framework sem o pacote de desenvolvimento instalado (ex.: dotnet build). -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

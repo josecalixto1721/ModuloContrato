@@ -1,0 +1,8 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Editor (o editor/.gitignore cobre node_modules e dist)
