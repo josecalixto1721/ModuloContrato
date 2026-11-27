@@ -1,0 +1,113 @@
+/* Contrato da venda aberto no navegador (Views/Contrato/Visualizar.cshtml).
+   Na tela, o editor desenha as folhas uma abaixo da outra, em posição absoluta e com espaço
+   entre elas. Na impressão, cada folha precisa ocupar exatamente uma folha de papel: as folhas
+   voltam para o fluxo normal, sem espaço, e o papel quebra ao fim de cada uma. */
+
+html, body {
+    margin: 0;
+    background: #e9ebee;
+    font-family: Roboto, Arial, sans-serif;
+}
+
+.barra-contrato {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #fff;
+    border-bottom: 1px solid #d0d4da;
+}
+
+.barra-contrato button {
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.contrato-situacao {
+    padding: 40px 16px;
+    text-align: center;
+    color: #555;
+}
+
+#documentoContrato {
+    height: calc(100vh - 57px);
+}
+
+/* O editor bloqueia a rolagem de passar para a página (overscroll-behavior: contain); sem altura
+   fixa ele cresce do tamanho do documento, não rola, e a rodinha do mouse para de funcionar */
+#documentoContrato .docx-editor__scroll-container {
+    height: 100%;
+}
+
+/* Dentro do modal da Proposta: sem a barra própria, o contrato ocupa o iframe todo */
+html.embutido .barra-contrato {
+    display: none;
+}
+
+html.embutido #documentoContrato {
+    height: 100vh;
+}
+
+@page {
+    size: A4;
+    margin: 0;
+}
+
+@media print {
+    html, body {
+        background: #fff;
+    }
+
+    .barra-contrato,
+    .contrato-situacao {
+        display: none !important;
+    }
+
+    #documentoContrato,
+    #documentoContrato .docx-editor__scroll-container,
+    #documentoContrato .docx-content-mount,
+    #documentoContrato .docx-paginated-surface,
+    #documentoContrato .docx-pages {
+        height: auto !important;
+        width: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Camadas da edição (seleção, comentários, alças de tabela...) ficam por cima das folhas com a
+       altura do documento NA TELA, que inclui o espaço entre folhas; impressas, sobrariam como
+       páginas em branco no fim */
+    #documentoContrato .docx-table-furniture,
+    #documentoContrato .docx-comment-overlay,
+    #documentoContrato .docx-bookmark-overlay,
+    #documentoContrato .docx-text-highlight-overlay,
+    #documentoContrato .docx-remote-selection-overlay,
+    #documentoContrato .docx-selection-overlay,
+    #documentoContrato .docx-dialog-mount {
+        display: none !important;
+    }
+
+    #documentoContrato .docx-page {
+        position: relative !important;
+        top: 0 !important;
+        left: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        /* Um pouco menor que o A4 (297mm) para o arredondamento não empurrar uma folha em branco */
+        height: 296.5mm !important;
+        overflow: hidden;
+        break-inside: avoid;
+    }
+
+    /* Quebra ANTES de cada folha, menos da primeira: o editor põe outros elementos depois da
+       última folha, então "quebrar depois da última" deixaria uma página em branco no fim */
+    #documentoContrato .docx-page ~ .docx-page {
+        break-before: page;
+    }
+}

@@ -3,7 +3,24 @@
 Código-fonte do editor de minutas DOCX usado nas telas de modelo de contrato do SistemaVenda (Create, Edit e Visualizar).
 Ele embrulha o editor open source [eigenpal/docx-editor](https://github.com/eigenpal/docx-editor) (Apache-2.0) numa função JavaScript comum, `window.EditorDocx.abrir(...)`, que as telas Razor chamam como chamam o Summernote.
 
-O site **não usa esta pasta**. Ele usa o resultado do build, em `editor/dist/` (fora do git).
+O site **não usa o código desta pasta**. Ele usa o resultado do build, em `editor/dist/`, que vai para o git.
+
+## Como o SistemaVenda carrega o editor
+
+Pelo [jsDelivr](https://www.jsdelivr.com/), que entrega arquivos de repositório **público** do GitHub para o navegador. Cada versão publicada é uma tag `editor-vN`:
+
+```
+https://cdn.jsdelivr.net/gh/josecalixto1721/ModuloContrato@editor-v1/editor/dist/editor-docx.js
+```
+
+Para publicar uma versão nova:
+
+1. `bun run build`
+2. commit e push do `editor/dist/` junto com o código
+3. `git tag editor-v2` e `git push origin editor-v2`
+4. no SistemaVenda, trocar `editor-v1` por `editor-v2` no `EditorDocxEndereco.cs`
+
+Se o repositório virar **privado**, o jsDelivr para de entregar e o editor não abre no SistemaVenda. Antes disso, o editor precisa ir para outro endereço (Blob da Azure).
 
 ## Pré-requisito
 
@@ -18,13 +35,13 @@ bun run dev      # página de teste em localhost (index.html)
 bun run build    # gera/atualiza editor/dist/
 ```
 
-Depois de cada `bun run build` publicado, aumente o `?v=` das tags do editor nas telas. O Web.config do SistemaVenda manda o navegador guardar o arquivo em cache por 365 dias.
+Cada versão publicada ganha uma tag nova (`editor-v1`, `editor-v2`...), que entra no endereço. Endereço novo é arquivo novo para o navegador, então o cache não segura a versão antiga.
 
 ## O que vai no `dist/`
 
 | Arquivo | De onde vem |
 |---|---|
-| `editor-docx.js`, `editor-docx.css` e os pedaços `*.js` | Build do `src/` |
+| `editor-docx.js` e `editor-docx.css` | Build do `src/`, compactado e num arquivo só (ver `rollupOptions` no `vite.config.ts`) |
 | `minuta-docx.js` | `public/`: liga o editor às telas de contrato (abrir a minuta, tabela de tags, arrastar tag) |
 | `VisualizarContrato.css` | `public/`: impressão do contrato na tela Visualizar |
 

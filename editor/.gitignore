@@ -8,7 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-dist
+# O dist/ vai para o git: o SistemaVenda carrega o editor dele pelo jsDelivr (ver README).
 dist-ssr
 *.local
 

@@ -50,5 +50,14 @@ export default defineConfig({
       fileName: () => 'editor-docx.js',
       cssFileName: 'editor-docx',
     },
+    rollupOptions: {
+      output: {
+        // No modo biblioteca com formato 'es' o Vite não tira espaços nem quebras de linha
+        // (deixava o editor-docx.js com 5,5 MB e 172 mil linhas). Aqui a compactação é completa.
+        minify: true,
+        // Tudo num arquivo só, em vez de 7 pedaços (o SistemaVenda guarda menos arquivos).
+        codeSplitting: false,
+      },
+    },
   },
 })
